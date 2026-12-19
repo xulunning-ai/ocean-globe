@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>蔚蓝星球 · 海洋科普交互地球</title>
+  <meta name="description" content="基于公开资料的海洋科普网站：3D 地球、板块构造、海洋深度/盐度/密度、全球海洋动物分布。" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 加载层 -->
+  <div id="loader"><div class="ring"></div><div class="txt">正在加载蔚蓝星球…</div></div>
+
+  <!-- 3D 地球容器 -->
+  <div id="globeViz"></div>
+
+  <!-- 顶栏 -->
+  <header id="topbar" class="glass">
+    <div>
+      <div class="logo">🌏 蔚蓝星球</div>
+      <div class="sub">OCEAN SCIENCE · 交互地球</div>
+    </div>
+    <div class="status" id="netStatus">● 连接中…</div>
+  </header>
+
+  <!-- 左侧面板 -->
+  <aside id="panel-left" class="glass">
+    <h2>图层</h2>
+    <label class="layer-row"><input type="checkbox" id="layerPlates" checked><span class="dot" style="color:#9fd6ff"></span><span class="lbl">板块边界</span></label>
+    <label class="layer-row"><input type="checkbox" id="layerMap" checked><span class="dot" style="color:#f4f8ff"></span><span class="lbl">国界 / 城市地名</span></label>
+    <label class="language-row" for="mapLang"><span>地图语言</span><select id="mapLang" aria-label="地图语言">
+      <option value="ZH">简体中文</option><option value="EN">English</option>
+      <option value="RU">Русский</option><option value="FR">Français</option>
+      <option value="DE">Deutsch</option><option value="ES">Español</option>
+      <option value="AR">العربية</option><option value="PT">Português</option>
+      <option value="JA">日本語</option><option value="KO">한국어</option>
+      <option value="IT">Italiano</option><option value="TR">Türkçe</option>
+    </select></label>
+    <label class="layer-row"><input type="checkbox" id="layerOcean" checked><span class="dot" style="color:#0a5f9e"></span><span class="lbl">海洋参数</span></label>
+    <label class="layer-row"><input type="checkbox" id="layerFeature" checked><span class="dot" style="color:#ffae5e"></span><span class="lbl">海沟 / 海岭 / 礁</span></label>
+    <label class="layer-row"><input type="checkbox" id="layerAnimal" checked><span class="dot" style="color:#6ee7ff"></span><span class="lbl">海洋动物分布</span><span class="cnt" id="statSpecies">0</span></label>
+    <label class="layer-row"><input type="checkbox" id="layerSea" checked><span class="dot" style="color:#4fc3ff"></span><span class="lbl">动态海面</span></label>
+    <label class="layer-row"><input type="checkbox" id="layerCities" checked><span class="dot" style="color:#ffd68a"></span><span class="lbl">城市建筑风貌</span></label>
+    <label class="language-row" for="cityFly"><span>城市漫游</span><select id="cityFly" aria-label="城市漫游">
+      <option value="">直达城市街区…</option><option value="31.2304,121.4737">上海</option>
+      <option value="48.8566,2.3522">巴黎</option><option value="40.7128,-74.006">纽约</option>
+      <option value="25.2048,55.2708">迪拜</option><option value="35.6762,139.6503">东京</option>
+      <option value="51.5074,-0.1278">伦敦</option><option value="-33.8688,151.2093">悉尼</option>
+    </select></label>
+    <label class="layer-row"><input type="checkbox" id="layerShips" checked><span class="dot" style="color:#ff9f68"></span><span class="lbl">海上船舶运行</span></label>
+    <label class="layer-row"><input type="checkbox" id="layerClouds" checked><span class="dot" style="color:#f2f7ff"></span><span class="lbl">云层与随机飞机</span></label>
+    <label class="layer-row"><input type="checkbox" id="layerCurrent" checked><span class="dot" style="color:#ff8a5c"></span><span class="lbl">表层洋流</span></label>
+    <label class="layer-row"><input type="checkbox" id="layerConveyor" checked><span class="dot" style="color:#8a9bff"></span><span class="lbl">温盐环流</span></label>
+    <label class="layer-row"><input type="checkbox" id="rotateToggle"><span class="dot" style="color:#5ee0a8"></span><span class="lbl">自动旋转</span></label>
+
+    <h2>海洋参数指标</h2>
+    <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;">
+      <label class="layer-row"><input type="radio" name="metric" value="depth" checked><span class="lbl">平均深度</span></label>
+      <label class="layer-row"><input type="radio" name="metric" value="salinity"><span class="lbl">盐度</span></label>
+      <label class="layer-row"><input type="radio" name="metric" value="density"><span class="lbl">密度</span></label>
+    </div>
+
+    <h2>动物分类</h2>
+    <div class="cat-filter" id="catBar"></div>
+
+    <h2>概览</h2>
+    <div class="stat-grid">
+      <div class="stat"><div class="v" id="statPoints">0</div><div class="l">分布点位</div></div>
+      <div class="stat"><div class="v" id="statCats">0</div><div class="l">物种类群</div></div>
+      <div class="stat"><div class="v" id="statOcean">0</div><div class="l">海区数据</div></div>
+      <div class="stat"><div class="v">5</div><div class="l">深度分层</div></div>
+    </div>
+  </aside>
+
+  <!-- 右侧详情（毛玻璃） -->
+  <aside id="panel-detail" class="glass-strong"></aside>
+
+  <!-- 底部图例 -->
+  <footer id="bottombar" class="glass">
+    <div class="legend">
+      <span id="legendTitle">平均深度（m）</span>
+      <span id="legendLo">0 m</span>
+      <div class="bar" id="legendBar"></div>
+      <span id="legendHi">11000 m</span>
+    </div>
+    <div class="legend"><span style="color:#9fd6ff">━</span> 板块边界</div>
+    <div class="legend"><span style="color:#ff8a5c">━</span> 暖流 <span style="color:#5cc8ff">━</span> 寒流</div>
+    <div class="legend"><span style="color:#ffb347">━</span> 环流表层 <span style="color:#8a9bff">━</span> 深层</div>
+    <div class="legend"><span style="color:#ffae5e">●</span> 海沟·海岭·礁</div>
+    <div class="legend"><span>🐋🐬🦈🐢🐧🦭🐙🦀🪸🪼</span> 动物分布</div>
+    <div class="legend">船舶与飞机为科普示意动画 · 非实时位置</div>
+    <div class="legend">影像 © Esri · 国界/地名 © Natural Earth</div>
+  </footer>
+
+  <!-- 缩放控件 -->
+  <div id="zoomctrl">
+    <button id="zoomIn" title="放大">＋</button>
+    <div id="zoomval">Zoom</div>
+    <button id="zoomOut" title="缩小（至整地球）">－</button>
+  </div>
+
+  <!-- 数据与动态海面先加载；importmap 确保所有模块共享同一个 three -->
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.min.js","three/examples/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.tsl.js"}}</script>
+  <script src="data/oceans.js"></script>
+  <script src="data/animals.js"></script>
+  <script src="data/currents.js"></script>
+  <script src="js/ocean-surface.js"></script>
+  <script src="js/world-life.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
+
