@@ -8,11 +8,9 @@ all layered over open geographic data.
 
 ## What it does
 
-- **Layered globe** — every dataset (358 mapped locations, 14 species groups, 15 sea regions) toggles
-  independently without rebuilding the scene or losing camera state.
+- **Layered globe** — species groups, sea regions, trenches, ridges and currents toggle independently without rebuilding the scene or losing camera state.
 - **12-language interface** with locale-aware number and depth formatting.
-- **Provenance by design** — each layer states its source and how far it has been compressed for
-  display; nothing is presented as measured data when it is illustrative.
+- **Provenance by design** — each layer states its source and how far it has been compressed for display; nothing is presented as measured data when it is illustrative.
 - **Motion as explanation** — currents, vessels and aircraft are annotated as illustrative, not live.
 
 ## Stack
